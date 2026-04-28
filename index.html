@@ -1,0 +1,1926 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NexusAI — Automatización Inteligente para tu Negocio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<style>
+  :root {
+    --black: #050508;
+    --dark: #0a0a12;
+    --card: #0f0f1a;
+    --border: rgba(255,255,255,0.07);
+    --accent: #00f5c4;
+    --accent2: #7c3aed;
+    --accent3: #f59e0b;
+    --text: #e8e8f0;
+    --muted: rgba(232,232,240,0.5);
+    --font-head: 'Syne', sans-serif;
+    --font-body: 'DM Sans', sans-serif;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--black);
+    color: var(--text);
+    font-family: var(--font-body);
+    font-size: 16px;
+    line-height: 1.7;
+    overflow-x: hidden;
+  }
+
+  /* ── CANVAS 3D ── */
+  #canvas3d {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    z-index: 0;
+    pointer-events: none;
+    opacity: 0.35;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1.2rem 4rem;
+    background: rgba(5,5,8,0.8);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+    transition: all 0.3s;
+  }
+
+  .logo {
+    font-family: var(--font-head);
+    font-size: 1.5rem;
+    font-weight: 800;
+    color: #fff;
+    letter-spacing: -0.03em;
+    text-decoration: none;
+  }
+
+  .logo span { color: var(--accent); }
+
+  .nav-links {
+    display: flex;
+    gap: 2.5rem;
+    list-style: none;
+  }
+
+  .nav-links a {
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 0.9rem;
+    font-weight: 400;
+    letter-spacing: 0.03em;
+    transition: color 0.2s;
+  }
+
+  .nav-links a:hover { color: var(--accent); }
+
+  .nav-cta {
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.65rem 1.4rem;
+    border-radius: 8px;
+    font-family: var(--font-body);
+    font-size: 0.9rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-decoration: none;
+    border: none;
+  }
+
+  .btn-ghost {
+    background: transparent;
+    color: var(--muted);
+    border: 1px solid var(--border);
+  }
+
+  .btn-ghost:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .btn-primary {
+    background: var(--accent);
+    color: #050508;
+    font-weight: 600;
+  }
+
+  .btn-primary:hover {
+    background: #00e0b0;
+    transform: translateY(-1px);
+    box-shadow: 0 8px 30px rgba(0,245,196,0.3);
+  }
+
+  .btn-lg {
+    padding: 0.9rem 2rem;
+    font-size: 1rem;
+  }
+
+  /* ── SECTIONS ── */
+  section { position: relative; z-index: 1; }
+
+  .container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 2rem;
+  }
+
+  /* ── HERO ── */
+  #hero {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    padding-top: 5rem;
+  }
+
+  .hero-inner {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4rem;
+    align-items: center;
+    width: 100%;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 2rem;
+  }
+
+  .hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.35rem 1rem;
+    background: rgba(0,245,196,0.08);
+    border: 1px solid rgba(0,245,196,0.2);
+    border-radius: 100px;
+    font-size: 0.8rem;
+    color: var(--accent);
+    font-weight: 500;
+    margin-bottom: 1.5rem;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+
+  .hero-badge::before {
+    content: '';
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.4; transform: scale(1.5); }
+  }
+
+  h1 {
+    font-family: var(--font-head);
+    font-size: clamp(2.8rem, 5vw, 4.2rem);
+    font-weight: 800;
+    line-height: 1.05;
+    letter-spacing: -0.04em;
+    color: #fff;
+    margin-bottom: 1.5rem;
+  }
+
+  h1 .line-accent { color: var(--accent); }
+
+  .hero-sub {
+    font-size: 1.1rem;
+    color: var(--muted);
+    line-height: 1.7;
+    margin-bottom: 2.5rem;
+    max-width: 480px;
+  }
+
+  .hero-actions {
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+
+  .hero-stats {
+    display: flex;
+    gap: 2.5rem;
+    margin-top: 3.5rem;
+    padding-top: 2.5rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .hero-stat-num {
+    font-family: var(--font-head);
+    font-size: 2rem;
+    font-weight: 800;
+    color: #fff;
+    line-height: 1;
+    margin-bottom: 0.25rem;
+  }
+
+  .hero-stat-num span { color: var(--accent); }
+  .hero-stat-label { font-size: 0.85rem; color: var(--muted); }
+
+  /* 3D Platform Card */
+  .hero-visual {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 480px;
+  }
+
+  .platform-showcase {
+    width: 100%;
+    height: 100%;
+    position: relative;
+    perspective: 1200px;
+  }
+
+  .platform-card {
+    position: absolute;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 1.2rem;
+    animation: float3d 6s ease-in-out infinite;
+    transition: all 0.3s;
+  }
+
+  .platform-card:nth-child(1) {
+    width: 260px;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%) rotateY(-15deg) rotateX(5deg);
+    animation-delay: 0s;
+    z-index: 3;
+    border-color: rgba(0,245,196,0.2);
+    box-shadow: 0 30px 80px rgba(0,0,0,0.6), 0 0 40px rgba(0,245,196,0.05);
+  }
+
+  .platform-card:nth-child(2) {
+    width: 220px;
+    top: 10%; right: 5%;
+    transform: rotateY(10deg) rotateX(-5deg) translateZ(-40px);
+    animation-delay: 1s;
+    opacity: 0.8;
+  }
+
+  .platform-card:nth-child(3) {
+    width: 200px;
+    bottom: 5%; left: 5%;
+    transform: rotateY(-5deg) rotateX(8deg) translateZ(-60px);
+    animation-delay: 2s;
+    opacity: 0.7;
+  }
+
+  @keyframes float3d {
+    0%, 100% { transform: translate(-50%, -50%) rotateY(-15deg) rotateX(5deg) translateY(0); }
+    50% { transform: translate(-50%, -50%) rotateY(-15deg) rotateX(5deg) translateY(-12px); }
+  }
+
+  .platform-card:nth-child(2) {
+    animation-name: float3d2;
+  }
+  @keyframes float3d2 {
+    0%, 100% { transform: rotateY(10deg) rotateX(-5deg) translateZ(-40px) translateY(0); }
+    50% { transform: rotateY(10deg) rotateX(-5deg) translateZ(-40px) translateY(-8px); }
+  }
+
+  .platform-card:nth-child(3) {
+    animation-name: float3d3;
+  }
+  @keyframes float3d3 {
+    0%, 100% { transform: rotateY(-5deg) rotateX(8deg) translateZ(-60px) translateY(0); }
+    50% { transform: rotateY(-5deg) rotateX(8deg) translateZ(-60px) translateY(-10px); }
+  }
+
+  .card-header {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    margin-bottom: 1rem;
+    padding-bottom: 0.8rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .card-icon {
+    width: 32px; height: 32px;
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1rem;
+  }
+
+  .card-icon.green { background: rgba(0,245,196,0.1); }
+  .card-icon.purple { background: rgba(124,58,237,0.15); }
+  .card-icon.amber { background: rgba(245,158,11,0.1); }
+
+  .card-title {
+    font-family: var(--font-head);
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: #fff;
+  }
+
+  .card-sub {
+    font-size: 0.72rem;
+    color: var(--muted);
+  }
+
+  .card-metric {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 0.5rem;
+  }
+
+  .metric-label { font-size: 0.75rem; color: var(--muted); }
+  .metric-val {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--accent);
+    font-family: var(--font-head);
+  }
+
+  .mini-bar {
+    height: 4px;
+    background: rgba(255,255,255,0.05);
+    border-radius: 2px;
+    margin-bottom: 0.75rem;
+    overflow: hidden;
+  }
+
+  .mini-bar-fill {
+    height: 100%;
+    border-radius: 2px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    animation: barGrow 2s ease-out forwards;
+  }
+
+  @keyframes barGrow {
+    from { width: 0; }
+  }
+
+  .status-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+    display: inline-block;
+    margin-right: 0.4rem;
+    animation: pulse 2s infinite;
+  }
+
+  /* ── MARQUEE ── */
+  .marquee-wrap {
+    overflow: hidden;
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    padding: 1rem 0;
+    background: rgba(255,255,255,0.02);
+  }
+
+  .marquee {
+    display: flex;
+    gap: 4rem;
+    animation: marquee 25s linear infinite;
+    white-space: nowrap;
+  }
+
+  .marquee-item {
+    font-size: 0.85rem;
+    color: var(--muted);
+    font-weight: 500;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    flex-shrink: 0;
+  }
+
+  .marquee-item strong { color: var(--accent); }
+
+  @keyframes marquee {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+
+  /* ── SOLUTIONS ── */
+  #solutions { padding: 7rem 0; }
+
+  .section-label {
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 1rem;
+  }
+
+  h2 {
+    font-family: var(--font-head);
+    font-size: clamp(2rem, 4vw, 3rem);
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+    color: #fff;
+    margin-bottom: 1rem;
+  }
+
+  .section-desc {
+    font-size: 1.05rem;
+    color: var(--muted);
+    max-width: 540px;
+    margin-bottom: 4rem;
+  }
+
+  .solutions-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.5rem;
+  }
+
+  .solution-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 2rem;
+    position: relative;
+    overflow: hidden;
+    cursor: pointer;
+    transition: all 0.3s;
+    group: '';
+  }
+
+  .solution-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at 50% 0%, rgba(0,245,196,0.05) 0%, transparent 60%);
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+
+  .solution-card:hover::before { opacity: 1; }
+  .solution-card:hover {
+    border-color: rgba(0,245,196,0.2);
+    transform: translateY(-4px);
+    box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+  }
+
+  .solution-number {
+    font-family: var(--font-head);
+    font-size: 4rem;
+    font-weight: 800;
+    color: rgba(255,255,255,0.04);
+    position: absolute;
+    top: 1rem; right: 1.5rem;
+    line-height: 1;
+    pointer-events: none;
+  }
+
+  .solution-icon-wrap {
+    width: 48px; height: 48px;
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.4rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .sol-1 .solution-icon-wrap { background: rgba(0,245,196,0.08); border: 1px solid rgba(0,245,196,0.15); }
+  .sol-2 .solution-icon-wrap { background: rgba(124,58,237,0.1); border: 1px solid rgba(124,58,237,0.2); }
+  .sol-3 .solution-icon-wrap { background: rgba(245,158,11,0.08); border: 1px solid rgba(245,158,11,0.15); }
+
+  .solution-card h3 {
+    font-family: var(--font-head);
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 0.75rem;
+    letter-spacing: -0.02em;
+  }
+
+  .solution-card p {
+    font-size: 0.9rem;
+    color: var(--muted);
+    line-height: 1.6;
+    margin-bottom: 1.5rem;
+  }
+
+  .solution-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .tag {
+    padding: 0.3rem 0.75rem;
+    border-radius: 100px;
+    font-size: 0.75rem;
+    font-weight: 500;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid var(--border);
+    color: var(--muted);
+  }
+
+  /* ── HOW IT WORKS ── */
+  #how { padding: 7rem 0; }
+
+  .steps-wrap {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5rem;
+    align-items: center;
+  }
+
+  .step-list { display: flex; flex-direction: column; gap: 0; }
+
+  .step-item {
+    display: flex;
+    gap: 1.5rem;
+    padding: 1.5rem 0;
+    border-bottom: 1px solid var(--border);
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .step-item:last-child { border-bottom: none; }
+
+  .step-item.active .step-num { background: var(--accent); color: #050508; }
+  .step-item.active .step-title { color: var(--accent); }
+
+  .step-num {
+    width: 36px; height: 36px;
+    border-radius: 10px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--font-head);
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--muted);
+    flex-shrink: 0;
+    transition: all 0.3s;
+  }
+
+  .step-title {
+    font-family: var(--font-head);
+    font-size: 1rem;
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 0.4rem;
+    letter-spacing: -0.02em;
+    transition: color 0.2s;
+  }
+
+  .step-desc {
+    font-size: 0.88rem;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+
+  /* Process visual */
+  .process-visual {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 2rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .process-visual::after {
+    content: '';
+    position: absolute;
+    top: -50%;
+    right: -30%;
+    width: 300px; height: 300px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(0,245,196,0.06) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .pv-label {
+    font-size: 0.75rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-bottom: 1rem;
+  }
+
+  .chat-bubble {
+    display: flex;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+    animation: fadeInUp 0.5s ease-out forwards;
+    opacity: 0;
+  }
+
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .chat-bubble:nth-child(2) { animation-delay: 0.3s; }
+  .chat-bubble:nth-child(3) { animation-delay: 0.6s; }
+  .chat-bubble:nth-child(4) { animation-delay: 0.9s; }
+
+  .bubble-avatar {
+    width: 30px; height: 30px;
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.75rem;
+    flex-shrink: 0;
+  }
+
+  .av-ai { background: rgba(0,245,196,0.1); color: var(--accent); font-weight: 700; }
+  .av-user { background: rgba(124,58,237,0.15); color: #a78bfa; font-weight: 700; }
+
+  .bubble-text {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 0.6rem 0.9rem;
+    font-size: 0.82rem;
+    color: var(--text);
+    line-height: 1.5;
+  }
+
+  .bubble-text.ai-msg {
+    background: rgba(0,245,196,0.05);
+    border-color: rgba(0,245,196,0.1);
+  }
+
+  /* ── PRICING ── */
+  #pricing { padding: 7rem 0; }
+
+  .pricing-toggle {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 3rem;
+  }
+
+  .toggle-track {
+    width: 48px; height: 26px;
+    background: rgba(0,245,196,0.15);
+    border-radius: 100px;
+    border: 1px solid rgba(0,245,196,0.3);
+    position: relative;
+    cursor: pointer;
+  }
+
+  .toggle-thumb {
+    position: absolute;
+    width: 18px; height: 18px;
+    border-radius: 50%;
+    background: var(--accent);
+    top: 3px; left: 3px;
+    transition: transform 0.2s;
+  }
+
+  .toggle-label {
+    font-size: 0.9rem;
+    color: var(--muted);
+  }
+
+  .toggle-label.active { color: var(--accent); font-weight: 600; }
+
+  .save-badge {
+    padding: 0.2rem 0.6rem;
+    background: rgba(0,245,196,0.1);
+    border: 1px solid rgba(0,245,196,0.2);
+    border-radius: 100px;
+    font-size: 0.72rem;
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  .pricing-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.5rem;
+    align-items: start;
+  }
+
+  .pricing-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 2rem;
+    position: relative;
+    transition: all 0.3s;
+  }
+
+  .pricing-card.featured {
+    border-color: rgba(0,245,196,0.3);
+    background: linear-gradient(180deg, rgba(0,245,196,0.04) 0%, var(--card) 40%);
+    transform: scale(1.02);
+    box-shadow: 0 30px 80px rgba(0,0,0,0.4), 0 0 60px rgba(0,245,196,0.05);
+  }
+
+  .popular-badge {
+    position: absolute;
+    top: -12px; left: 50%; transform: translateX(-50%);
+    padding: 0.3rem 1rem;
+    background: var(--accent);
+    color: #050508;
+    border-radius: 100px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    white-space: nowrap;
+  }
+
+  .plan-name {
+    font-family: var(--font-head);
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 1rem;
+  }
+
+  .plan-price {
+    font-family: var(--font-head);
+    font-size: 3rem;
+    font-weight: 800;
+    color: #fff;
+    line-height: 1;
+    letter-spacing: -0.04em;
+    margin-bottom: 0.5rem;
+  }
+
+  .plan-price span { font-size: 1.2rem; color: var(--muted); font-weight: 400; }
+  .plan-price .sup { font-size: 1.5rem; vertical-align: super; }
+
+  .plan-desc {
+    font-size: 0.88rem;
+    color: var(--muted);
+    margin-bottom: 2rem;
+    padding-bottom: 1.5rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .feature-list { list-style: none; display: flex; flex-direction: column; gap: 0.75rem; margin-bottom: 2rem; }
+
+  .feature-list li {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.6rem;
+    font-size: 0.88rem;
+    color: var(--text);
+  }
+
+  .feature-list li::before {
+    content: '✓';
+    color: var(--accent);
+    font-weight: 700;
+    font-size: 0.8rem;
+    margin-top: 0.1rem;
+    flex-shrink: 0;
+  }
+
+  .feature-list li.disabled { color: var(--muted); }
+  .feature-list li.disabled::before { content: '—'; color: rgba(255,255,255,0.15); }
+
+  /* ── NICHES ── */
+  #niches { padding: 7rem 0; }
+
+  .niches-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.5rem;
+  }
+
+  .niche-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 2rem;
+    transition: all 0.3s;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .niche-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+  }
+
+  .niche-emoji {
+    font-size: 2.5rem;
+    margin-bottom: 1rem;
+    display: block;
+    filter: saturate(0.8);
+  }
+
+  .niche-card h3 {
+    font-family: var(--font-head);
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 0.5rem;
+  }
+
+  .niche-card p {
+    font-size: 0.85rem;
+    color: var(--muted);
+    margin-bottom: 1.2rem;
+    line-height: 1.6;
+  }
+
+  .niche-features {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+  }
+
+  .niche-feature {
+    font-size: 0.8rem;
+    color: var(--muted);
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .niche-feature::before {
+    content: '';
+    width: 4px; height: 4px;
+    border-radius: 50%;
+    background: var(--accent);
+    flex-shrink: 0;
+  }
+
+  .niche-coming {
+    position: absolute;
+    top: 1rem; right: 1rem;
+    padding: 0.2rem 0.6rem;
+    background: rgba(245,158,11,0.1);
+    border: 1px solid rgba(245,158,11,0.2);
+    border-radius: 100px;
+    font-size: 0.7rem;
+    color: var(--accent3);
+    font-weight: 600;
+  }
+
+  /* ── GLOBAL ── */
+  #global { padding: 7rem 0; }
+
+  .globe-wrap {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5rem;
+    align-items: center;
+  }
+
+  .region-list {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .region-item {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1rem 1.2rem;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    transition: all 0.2s;
+  }
+
+  .region-item:hover {
+    border-color: rgba(0,245,196,0.2);
+    transform: translateX(4px);
+  }
+
+  .region-flag { font-size: 1.5rem; }
+
+  .region-info h4 {
+    font-family: var(--font-head);
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: #fff;
+  }
+
+  .region-info p { font-size: 0.8rem; color: var(--muted); }
+
+  .region-status {
+    margin-left: auto;
+    font-size: 0.75rem;
+    padding: 0.2rem 0.6rem;
+    border-radius: 100px;
+  }
+
+  .status-live {
+    background: rgba(0,245,196,0.1);
+    color: var(--accent);
+    border: 1px solid rgba(0,245,196,0.2);
+  }
+
+  .status-soon {
+    background: rgba(245,158,11,0.08);
+    color: var(--accent3);
+    border: 1px solid rgba(245,158,11,0.2);
+  }
+
+  /* ── CTA ── */
+  #cta {
+    padding: 7rem 0;
+    text-align: center;
+  }
+
+  .cta-box {
+    background: linear-gradient(135deg, rgba(0,245,196,0.06) 0%, rgba(124,58,237,0.06) 100%);
+    border: 1px solid rgba(0,245,196,0.15);
+    border-radius: 24px;
+    padding: 5rem 3rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .cta-box::before {
+    content: '';
+    position: absolute;
+    top: -100px; left: 50%;
+    transform: translateX(-50%);
+    width: 600px; height: 600px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(0,245,196,0.04) 0%, transparent 60%);
+    pointer-events: none;
+  }
+
+  .cta-box h2 { max-width: 600px; margin: 0 auto 1rem; }
+  .cta-box p { color: var(--muted); max-width: 500px; margin: 0 auto 2.5rem; }
+
+  .cta-actions {
+    display: flex;
+    gap: 1rem;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+
+  /* ── FOOTER ── */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 3rem 0;
+  }
+
+  .footer-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1.5rem;
+  }
+
+  .footer-links {
+    display: flex;
+    gap: 2rem;
+    list-style: none;
+  }
+
+  .footer-links a {
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 0.85rem;
+    transition: color 0.2s;
+  }
+
+  .footer-links a:hover { color: var(--accent); }
+
+  .footer-copy {
+    font-size: 0.8rem;
+    color: rgba(232,232,240,0.25);
+  }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--black); }
+  ::-webkit-scrollbar-thumb { background: rgba(0,245,196,0.2); border-radius: 3px; }
+
+  /* Scroll animations */
+  .reveal {
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 0.6s ease, transform 0.6s ease;
+  }
+
+  .reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .reveal-delay-1 { transition-delay: 0.1s; }
+  .reveal-delay-2 { transition-delay: 0.2s; }
+  .reveal-delay-3 { transition-delay: 0.3s; }
+
+  /* ── AGENT SECTION ── */
+  #agent { padding: 7rem 0; }
+
+  .agent-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4rem;
+    align-items: center;
+  }
+
+  .agent-features {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    margin-top: 2.5rem;
+  }
+
+  .agent-feature {
+    display: flex;
+    gap: 1rem;
+    align-items: flex-start;
+  }
+
+  .agent-feature-icon {
+    width: 40px; height: 40px;
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.1rem;
+    flex-shrink: 0;
+    background: rgba(0,245,196,0.06);
+    border: 1px solid rgba(0,245,196,0.1);
+  }
+
+  .agent-feature h4 {
+    font-family: var(--font-head);
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 0.3rem;
+  }
+
+  .agent-feature p { font-size: 0.85rem; color: var(--muted); }
+
+  .terminal {
+    background: #050508;
+    border: 1px solid rgba(0,245,196,0.15);
+    border-radius: 16px;
+    overflow: hidden;
+    font-family: 'Courier New', monospace;
+  }
+
+  .terminal-header {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.85rem 1.2rem;
+    background: rgba(255,255,255,0.03);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .dot { width: 10px; height: 10px; border-radius: 50%; }
+  .dot.r { background: #ff5f57; }
+  .dot.y { background: #febc2e; }
+  .dot.g { background: #28c840; }
+
+  .terminal-title {
+    font-size: 0.78rem;
+    color: var(--muted);
+    margin-left: 0.5rem;
+  }
+
+  .terminal-body { padding: 1.5rem; }
+
+  .t-line {
+    font-size: 0.82rem;
+    line-height: 1.8;
+    animation: typeIn 0.5s ease forwards;
+    opacity: 0;
+  }
+
+  @keyframes typeIn {
+    from { opacity: 0; transform: translateX(-5px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+
+  .t-line:nth-child(1) { animation-delay: 0.1s; }
+  .t-line:nth-child(2) { animation-delay: 0.4s; }
+  .t-line:nth-child(3) { animation-delay: 0.7s; }
+  .t-line:nth-child(4) { animation-delay: 1.0s; }
+  .t-line:nth-child(5) { animation-delay: 1.3s; }
+  .t-line:nth-child(6) { animation-delay: 1.6s; }
+  .t-line:nth-child(7) { animation-delay: 1.9s; }
+  .t-line:nth-child(8) { animation-delay: 2.2s; }
+
+  .t-prompt { color: var(--accent); }
+  .t-cmd { color: #e8e8f0; }
+  .t-comment { color: rgba(232,232,240,0.3); }
+  .t-success { color: #28c840; }
+  .t-info { color: #7c3aed; }
+  .t-warn { color: var(--accent3); }
+
+  /* Lang selector */
+  .lang-switcher {
+    display: flex;
+    gap: 0.5rem;
+  }
+
+  .lang-btn {
+    padding: 0.3rem 0.7rem;
+    border-radius: 6px;
+    font-size: 0.78rem;
+    font-weight: 500;
+    cursor: pointer;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--muted);
+    transition: all 0.2s;
+    font-family: var(--font-body);
+  }
+
+  .lang-btn.active {
+    background: rgba(0,245,196,0.1);
+    border-color: rgba(0,245,196,0.3);
+    color: var(--accent);
+  }
+
+  @media (max-width: 900px) {
+    nav { padding: 1rem 1.5rem; }
+    .nav-links { display: none; }
+    .hero-inner { grid-template-columns: 1fr; }
+    .hero-visual { display: none; }
+    .solutions-grid, .pricing-grid, .niches-grid { grid-template-columns: 1fr; }
+    .pricing-card.featured { transform: none; }
+    .steps-wrap, .globe-wrap, .agent-grid { grid-template-columns: 1fr; }
+    h1 { font-size: 2.5rem; }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="canvas3d"></canvas>
+
+<!-- NAV -->
+<nav id="mainNav">
+  <a href="#" class="logo">Nexus<span>AI</span></a>
+  <ul class="nav-links">
+    <li><a href="#solutions">Soluciones</a></li>
+    <li><a href="#niches">Industrias</a></li>
+    <li><a href="#pricing">Precios</a></li>
+    <li><a href="#global">Global</a></li>
+    <li><a href="#agent">Agentes IA</a></li>
+  </ul>
+  <div class="nav-cta">
+    <div class="lang-switcher">
+      <button class="lang-btn active" onclick="setLang('es')">ES</button>
+      <button class="lang-btn" onclick="setLang('en')">EN</button>
+    </div>
+    <a href="#" class="btn btn-ghost">Iniciar sesión</a>
+    <a href="#cta" class="btn btn-primary">Comenzar gratis →</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-inner">
+    <div class="hero-content">
+      <div class="hero-badge">✦ Plataforma #1 de IA empresarial en LATAM</div>
+      <h1>
+        Automatiza tu negocio con<br>
+        <span class="line-accent">Agentes de IA</span><br>
+        que trabajan por ti
+      </h1>
+      <p class="hero-sub">
+        NexusAI transforma procesos manuales en flujos inteligentes. Construimos plataformas SaaS verticalizadas con IA integrada para cada industria — desde seguridad residencial hasta salones de belleza.
+      </p>
+      <div class="hero-actions">
+        <a href="#cta" class="btn btn-primary btn-lg">Empieza gratis →</a>
+        <a href="#solutions" class="btn btn-ghost btn-lg">Ver soluciones</a>
+      </div>
+      <div class="hero-stats">
+        <div>
+          <div class="hero-stat-num">3<span>+</span></div>
+          <div class="hero-stat-label">Plataformas SaaS activas</div>
+        </div>
+        <div>
+          <div class="hero-stat-num">80<span>%</span></div>
+          <div class="hero-stat-label">Reducción de trabajo manual</div>
+        </div>
+        <div>
+          <div class="hero-stat-num">24<span>/7</span></div>
+          <div class="hero-stat-label">Agentes IA operando</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="hero-visual">
+      <div class="platform-showcase">
+        <!-- Card principal: GuardIA -->
+        <div class="platform-card">
+          <div class="card-header">
+            <div class="card-icon green">🛡️</div>
+            <div>
+              <div class="card-title">GuardIA — Conjunto El Prado</div>
+              <div class="card-sub"><span class="status-dot"></span>En línea · Actualizado hace 2 min</div>
+            </div>
+          </div>
+          <div class="card-metric">
+            <span class="metric-label">Visitantes hoy</span>
+            <span class="metric-val">47</span>
+          </div>
+          <div class="mini-bar"><div class="mini-bar-fill" style="width:72%"></div></div>
+          <div class="card-metric">
+            <span class="metric-label">Paquetes por entregar</span>
+            <span class="metric-val">12</span>
+          </div>
+          <div class="mini-bar"><div class="mini-bar-fill" style="width:45%; background: linear-gradient(90deg, #7c3aed, #a78bfa);"></div></div>
+          <div class="card-metric">
+            <span class="metric-label">Minutas generadas con IA</span>
+            <span class="metric-val">100%</span>
+          </div>
+          <div class="mini-bar"><div class="mini-bar-fill" style="width:100%"></div></div>
+        </div>
+        <!-- Card: EduIA -->
+        <div class="platform-card">
+          <div class="card-header">
+            <div class="card-icon purple">🎓</div>
+            <div>
+              <div class="card-title">EduIA — Colegio San Marcos</div>
+              <div class="card-sub">245 alumnos sincronizados</div>
+            </div>
+          </div>
+          <div class="card-metric">
+            <span class="metric-label">Notas cargadas hoy</span>
+            <span class="metric-val">89%</span>
+          </div>
+          <div class="mini-bar"><div class="mini-bar-fill" style="width:89%; background: linear-gradient(90deg, #7c3aed, #a78bfa);"></div></div>
+        </div>
+        <!-- Card: BeautyAI -->
+        <div class="platform-card">
+          <div class="card-header">
+            <div class="card-icon amber">✂️</div>
+            <div>
+              <div class="card-title">BeautyAI — Studio Glow</div>
+              <div class="card-sub">Próxima cita: 3:30 PM</div>
+            </div>
+          </div>
+          <div class="card-metric">
+            <span class="metric-label">Citas agendadas (semana)</span>
+            <span class="metric-val">38</span>
+          </div>
+          <div class="mini-bar"><div class="mini-bar-fill" style="width:63%; background: linear-gradient(90deg, #f59e0b, #fbbf24);"></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee-wrap">
+  <div class="marquee">
+    <span class="marquee-item">🛡️ <strong>GuardIA</strong> — Seguridad Residencial</span>
+    <span class="marquee-item">🎓 <strong>EduIA</strong> — Gestión Escolar</span>
+    <span class="marquee-item">✂️ <strong>BeautyAI</strong> — Salones & Barberías</span>
+    <span class="marquee-item">🏥 <strong>MedIA</strong> — Clínicas (próximo)</span>
+    <span class="marquee-item">🏪 <strong>RetailAI</strong> — Comercio minorista (próximo)</span>
+    <span class="marquee-item">🚛 <strong>LogisticsAI</strong> — Transporte (próximo)</span>
+    <span class="marquee-item">🛡️ <strong>GuardIA</strong> — Seguridad Residencial</span>
+    <span class="marquee-item">🎓 <strong>EduIA</strong> — Gestión Escolar</span>
+    <span class="marquee-item">✂️ <strong>BeautyAI</strong> — Salones & Barberías</span>
+    <span class="marquee-item">🏥 <strong>MedIA</strong> — Clínicas (próximo)</span>
+    <span class="marquee-item">🏪 <strong>RetailAI</strong> — Comercio minorista (próximo)</span>
+    <span class="marquee-item">🚛 <strong>LogisticsAI</strong> — Transporte (próximo)</span>
+  </div>
+</div>
+
+<!-- SOLUTIONS -->
+<section id="solutions">
+  <div class="container">
+    <div class="section-label reveal">Qué hacemos</div>
+    <h2 class="reveal">La infraestructura de IA<br>para tu industria</h2>
+    <p class="section-desc reveal">Construimos plataformas SaaS verticalizadas con agentes de inteligencia artificial integrados. Cada plataforma es diseñada para una industria específica, con un agente que ejecuta todo por instrucciones de voz o texto.</p>
+
+    <div class="solutions-grid">
+      <div class="solution-card sol-1 reveal reveal-delay-1">
+        <div class="solution-number">01</div>
+        <div class="solution-icon-wrap">🤖</div>
+        <h3>Agentes de IA especializados</h3>
+        <p>Cada plataforma incluye un agente de IA entrenado en tu industria. El agente ejecuta tareas complejas por instrucciones en lenguaje natural — sin necesidad de saber programar.</p>
+        <div class="solution-tags">
+          <span class="tag">Voz a acción</span>
+          <span class="tag">Multimodal</span>
+          <span class="tag">24/7</span>
+        </div>
+      </div>
+      <div class="solution-card sol-2 reveal reveal-delay-2">
+        <div class="solution-number">02</div>
+        <div class="solution-icon-wrap">⚡</div>
+        <h3>Automatización de procesos</h3>
+        <p>Transforma procesos manuales y repetitivos en flujos automáticos. Desde llenar minutas con voz hasta gestionar citas y generar reportes en tiempo real.</p>
+        <div class="solution-tags">
+          <span class="tag">No-code</span>
+          <span class="tag">Flujos inteligentes</span>
+          <span class="tag">Integraciones API</span>
+        </div>
+      </div>
+      <div class="solution-card sol-3 reveal reveal-delay-3">
+        <div class="solution-number">03</div>
+        <div class="solution-icon-wrap">📊</div>
+        <h3>Analytics & reportes con IA</h3>
+        <p>Dashboards en tiempo real con insights generados por IA. Métricas clave, alertas automáticas y reportes ejecutivos listos sin necesidad de analistas.</p>
+        <div class="solution-tags">
+          <span class="tag">Tiempo real</span>
+          <span class="tag">Insights IA</span>
+          <span class="tag">Exportable</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- NICHES -->
+<section id="niches">
+  <div class="container">
+    <div class="section-label reveal">Industrias</div>
+    <h2 class="reveal">Plataformas SaaS<br>para cada nicho</h2>
+    <p class="section-desc reveal">Cada vertical tiene su propia plataforma con un agente de IA especializado. Modelo freemium: empieza gratis, escala según necesites.</p>
+
+    <div class="niches-grid">
+      <div class="niche-card reveal reveal-delay-1">
+        <span class="niche-emoji">🛡️</span>
+        <h3>GuardIA — Seguridad Residencial</h3>
+        <p>Digitaliza la gestión de conjuntos residenciales. Minutas por voz, autorización de visitas, notificaciones de paquetes y comunicación con administración — todo desde una app.</p>
+        <div class="niche-features">
+          <span class="niche-feature">Minutas automáticas por voz + imagen</span>
+          <span class="niche-feature">Control de acceso con IA facial</span>
+          <span class="niche-feature">Notificaciones push a residentes</span>
+          <span class="niche-feature">Dashboard para empresa de seguridad</span>
+          <span class="niche-feature">Registro de anomalías con foto</span>
+        </div>
+      </div>
+
+      <div class="niche-card reveal reveal-delay-2">
+        <span class="niche-emoji">🎓</span>
+        <h3>EduIA — Colegios e Instituciones</h3>
+        <p>Sistema integral para la gestión escolar. Notas, observadores de alumnos, comunicación con padres y métricas académicas — automatizadas con IA.</p>
+        <div class="niche-features">
+          <span class="niche-feature">Carga masiva de notas con IA</span>
+          <span class="niche-feature">Observador digital del alumno</span>
+          <span class="niche-feature">Comunicación directa con padres</span>
+          <span class="niche-feature">Métricas académicas en tiempo real</span>
+          <span class="niche-feature">Asistente IA para docentes</span>
+        </div>
+      </div>
+
+      <div class="niche-card reveal reveal-delay-3">
+        <span class="niche-emoji">✂️</span>
+        <h3>BeautyAI — Barberías & Salones</h3>
+        <p>Todo lo que necesita un salón en una sola plataforma. Agendamiento inteligente, recordatorios automáticos y gestión del negocio con un agente de IA.</p>
+        <div class="niche-features">
+          <span class="niche-feature">Agendamiento con IA conversacional</span>
+          <span class="niche-feature">Recordatorios automáticos WhatsApp</span>
+          <span class="niche-feature">Gestión de estilistas y turnos</span>
+          <span class="niche-feature">Historial de clientes y preferencias</span>
+          <span class="niche-feature">Reportes de ingresos automáticos</span>
+        </div>
+      </div>
+
+      <div class="niche-card reveal reveal-delay-1" style="opacity:0.7; border-style: dashed;">
+        <span class="niche-coming">Próximamente</span>
+        <span class="niche-emoji">🏥</span>
+        <h3>MedIA — Clínicas & Consultorios</h3>
+        <p>Historia clínica digital, agendamiento de citas, recordatorios de medicamentos y gestión de seguros — con un agente de IA médico especializado.</p>
+        <div class="niche-features">
+          <span class="niche-feature">Historia clínica por voz</span>
+          <span class="niche-feature">Gestión de citas inteligente</span>
+          <span class="niche-feature">Integración con aseguradoras</span>
+        </div>
+      </div>
+
+      <div class="niche-card reveal reveal-delay-2" style="opacity:0.7; border-style: dashed;">
+        <span class="niche-coming">Próximamente</span>
+        <span class="niche-emoji">🏪</span>
+        <h3>RetailAI — Comercio Minorista</h3>
+        <p>Inventario inteligente, punto de venta con IA, análisis de ventas y atención al cliente automatizada para tiendas físicas y e-commerce.</p>
+        <div class="niche-features">
+          <span class="niche-feature">Inventario predictivo con IA</span>
+          <span class="niche-feature">POS con asistente inteligente</span>
+          <span class="niche-feature">E-commerce integrado</span>
+        </div>
+      </div>
+
+      <div class="niche-card reveal reveal-delay-3" style="opacity:0.7; border-style: dashed;">
+        <span class="niche-coming">Próximamente</span>
+        <span class="niche-emoji">🚛</span>
+        <h3>LogisticsAI — Transporte & Logística</h3>
+        <p>Optimización de rutas, tracking en tiempo real, gestión de conductores y facturación automática para empresas de transporte y última milla.</p>
+        <div class="niche-features">
+          <span class="niche-feature">Optimización de rutas con IA</span>
+          <span class="niche-feature">Tracking GPS en tiempo real</span>
+          <span class="niche-feature">Facturación automática</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- AGENT SECTION -->
+<section id="agent">
+  <div class="container">
+    <div class="agent-grid">
+      <div>
+        <div class="section-label reveal">Tecnología central</div>
+        <h2 class="reveal">Un agente de IA<br>que hace todo</h2>
+        <p class="section-desc reveal" style="margin-bottom:0;">Cada plataforma incluye un agente especializado que entiende tu industria. Solo dale instrucciones en voz o texto — él se encarga del resto.</p>
+
+        <div class="agent-features">
+          <div class="agent-feature reveal reveal-delay-1">
+            <div class="agent-feature-icon">🎙️</div>
+            <div>
+              <h4>Control por voz y texto</h4>
+              <p>Dicta novedades, solicitudes o comandos. El agente los procesa y ejecuta automáticamente en el sistema.</p>
+            </div>
+          </div>
+          <div class="agent-feature reveal reveal-delay-2">
+            <div class="agent-feature-icon">📸</div>
+            <div>
+              <h4>Visión por computadora</h4>
+              <p>Sube fotos o videos y el agente los analiza, clasifica y registra — desde un paquete hasta una anomalía de seguridad.</p>
+            </div>
+          </div>
+          <div class="agent-feature reveal reveal-delay-3">
+            <div class="agent-feature-icon">🔗</div>
+            <div>
+              <h4>Integración total</h4>
+              <p>WhatsApp, correo, CRM, ERP — el agente conecta todos tus canales y sistemas en un solo flujo automatizado.</p>
+            </div>
+          </div>
+          <div class="agent-feature reveal">
+            <div class="agent-feature-icon">📈</div>
+            <div>
+              <h4>Aprendizaje continuo</h4>
+              <p>El agente aprende de cada interacción y mejora con el tiempo, adaptándose a las necesidades específicas de tu negocio.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="reveal reveal-delay-2">
+        <div class="terminal">
+          <div class="terminal-header">
+            <div class="dot r"></div>
+            <div class="dot y"></div>
+            <div class="dot g"></div>
+            <span class="terminal-title">NexusAI Agent · GuardIA v2.4.1</span>
+          </div>
+          <div class="terminal-body">
+            <div class="t-line"><span class="t-comment">// Guarda Martínez graba un mensaje de voz</span></div>
+            <div class="t-line"><span class="t-prompt">🎙️ </span><span class="t-cmd">"Hubo un corte de luz en el bloque C a las 2:15 AM, duró 20 minutos, se restableció el servicio"</span></div>
+            <div class="t-line"><span class="t-comment">// Agente NexusAI procesando...</span></div>
+            <div class="t-line"><span class="t-success">✓ </span><span class="t-cmd">Minuta registrada: Novedad #2041 — 02:15 AM</span></div>
+            <div class="t-line"><span class="t-success">✓ </span><span class="t-cmd">Notificación enviada → Administración</span></div>
+            <div class="t-line"><span class="t-success">✓ </span><span class="t-cmd">Reporte generado → Empresa de seguridad</span></div>
+            <div class="t-line"><span class="t-info">ℹ </span><span class="t-cmd">Alerta preventiva → Mantenimiento eléctrico</span></div>
+            <div class="t-line"><span class="t-warn">⏱ </span><span class="t-cmd">Tiempo total: 3.2 segundos · vs. 8 min manual</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section id="how">
+  <div class="container">
+    <div class="section-label reveal">Cómo funciona</div>
+    <h2 class="reveal">De lead a cliente<br>en piloto automático</h2>
+    <div class="steps-wrap">
+      <div class="step-list">
+        <div class="step-item active reveal" onclick="setActiveStep(this, 0)">
+          <div class="step-num">01</div>
+          <div>
+            <div class="step-title">Lead entra por cualquier canal</div>
+            <div class="step-desc">Web, WhatsApp, Instagram, Google Ads — el lead llega y NexusAI lo captura automáticamente en el CRM.</div>
+          </div>
+        </div>
+        <div class="step-item reveal reveal-delay-1" onclick="setActiveStep(this, 1)">
+          <div class="step-num">02</div>
+          <div>
+            <div class="step-title">Agente IA califica y nutre</div>
+            <div class="step-desc">El agente conversa con el lead, entiende sus necesidades y lo clasifica según prioridad — todo sin intervención humana.</div>
+          </div>
+        </div>
+        <div class="step-item reveal reveal-delay-2" onclick="setActiveStep(this, 2)">
+          <div class="step-num">03</div>
+          <div>
+            <div class="step-title">Demo personalizada automatizada</div>
+            <div class="step-desc">El sistema envía materiales, videos y propuestas personalizadas según el nicho e industria del prospecto.</div>
+          </div>
+        </div>
+        <div class="step-item reveal reveal-delay-3" onclick="setActiveStep(this, 3)">
+          <div class="step-num">04</div>
+          <div>
+            <div class="step-title">Cierre y onboarding automático</div>
+            <div class="step-desc">El agente guía al cliente en el proceso de pago, suscripción y configuración inicial de la plataforma sin fricción.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="process-visual reveal reveal-delay-2">
+        <div class="pv-label">Chat en tiempo real — Agente NexusAI</div>
+        <div class="chat-bubble">
+          <div class="bubble-avatar av-user">JR</div>
+          <div class="bubble-text">Hola, vi su publicidad. Tengo una barbería de 3 sillas y quiero organizar mejor las citas.</div>
+        </div>
+        <div class="chat-bubble">
+          <div class="bubble-avatar av-ai">AI</div>
+          <div class="bubble-text ai-msg">¡Hola! Perfecto, BeautyAI es exactamente para ti. ¿Cuántas citas manejan por día aproximadamente? Así te muestro el plan ideal 🎯</div>
+        </div>
+        <div class="chat-bubble">
+          <div class="bubble-avatar av-user">JR</div>
+          <div class="bubble-text">Como 15 a 20 citas por día entre los 3 barberos.</div>
+        </div>
+        <div class="chat-bubble">
+          <div class="bubble-avatar av-ai">AI</div>
+          <div class="bubble-text ai-msg">Genial. Con el plan Pro puedes gestionar citas ilimitadas, enviar recordatorios automáticos por WhatsApp y tener reportes de ingresos en tiempo real. ¿Te muestro una demo gratis de 14 días? 🚀</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PRICING -->
+<section id="pricing">
+  <div class="container">
+    <div class="section-label reveal">Precios</div>
+    <h2 class="reveal">Empieza gratis.<br>Escala cuando crezcas.</h2>
+    <p class="section-desc reveal">Modelo freemium diseñado para que pruebes sin riesgo. Desbloquea funcionalidades a medida que tu negocio crece.</p>
+
+    <div class="pricing-toggle reveal">
+      <span class="toggle-label active">Mensual</span>
+      <div class="toggle-track" onclick="toggleBilling(this)">
+        <div class="toggle-thumb" id="billingThumb"></div>
+      </div>
+      <span class="toggle-label" id="annualLabel">Anual</span>
+      <span class="save-badge">Ahorra 20%</span>
+    </div>
+
+    <div class="pricing-grid">
+      <div class="pricing-card reveal reveal-delay-1">
+        <div class="plan-name">Freemium</div>
+        <div class="plan-price"><span class="sup">$</span>0<span>/mes</span></div>
+        <p class="plan-desc">Perfecto para explorar la plataforma y validar el valor con tu equipo.</p>
+        <ul class="feature-list">
+          <li>1 plataforma SaaS activa</li>
+          <li>Hasta 50 transacciones/mes</li>
+          <li>Agente IA básico (texto)</li>
+          <li>Reportes semanales</li>
+          <li>Soporte por email</li>
+          <li class="disabled">Agente IA por voz</li>
+          <li class="disabled">Integraciones WhatsApp</li>
+          <li class="disabled">Multi-sucursal</li>
+          <li class="disabled">API access</li>
+        </ul>
+        <a href="#" class="btn btn-ghost" style="width:100%; justify-content:center;">Empezar gratis</a>
+      </div>
+
+      <div class="pricing-card featured reveal reveal-delay-2">
+        <div class="popular-badge">⚡ Más popular</div>
+        <div class="plan-name">Pro</div>
+        <div class="plan-price"><span class="sup">$</span><span id="proPrice">89</span><span>/mes por plataforma</span></div>
+        <p class="plan-desc">Para negocios en crecimiento que quieren automatizar sus procesos core.</p>
+        <ul class="feature-list">
+          <li>1 plataforma SaaS (nicho elegido)</li>
+          <li>Transacciones ilimitadas</li>
+          <li>Agente IA voz + texto + visión</li>
+          <li>Dashboard en tiempo real</li>
+          <li>WhatsApp Business integrado</li>
+          <li>Hasta 3 usuarios del equipo</li>
+          <li>Soporte prioritario 48h</li>
+          <li class="disabled">Multi-sucursal</li>
+          <li class="disabled">API access + webhooks</li>
+        </ul>
+        <a href="#" class="btn btn-primary" style="width:100%; justify-content:center;">Comenzar 14 días gratis →</a>
+      </div>
+
+      <div class="pricing-card reveal reveal-delay-3">
+        <div class="plan-name">Enterprise</div>
+        <div class="plan-price" style="font-size:2rem;">Personalizado</div>
+        <p class="plan-desc">Para empresas que requieren múltiples plataformas, marcas blancas y configuración avanzada.</p>
+        <ul class="feature-list">
+          <li>Múltiples plataformas SaaS</li>
+          <li>Agentes IA 100% personalizados</li>
+          <li>White-label (tu marca)</li>
+          <li>Multi-sucursal ilimitada</li>
+          <li>API access + webhooks</li>
+          <li>Usuarios ilimitados</li>
+          <li>SLA garantizado 99.9%</li>
+          <li>Onboarding dedicado</li>
+          <li>Soporte 24/7 con CSM</li>
+        </ul>
+        <a href="#cta" class="btn btn-ghost" style="width:100%; justify-content:center;">Hablar con ventas →</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- GLOBAL -->
+<section id="global">
+  <div class="container">
+    <div class="globe-wrap">
+      <div>
+        <div class="section-label reveal">Expansión global</div>
+        <h2 class="reveal">Construido para<br>escalar sin fronteras</h2>
+        <p class="section-desc reveal" style="margin-bottom: 2rem;">Empezamos en Colombia y Latinoamérica, pero nuestra arquitectura está lista para operar en cualquier mercado del mundo.</p>
+
+        <div class="region-list">
+          <div class="region-item reveal">
+            <span class="region-flag">🇨🇴</span>
+            <div class="region-info">
+              <h4>Colombia</h4>
+              <p>Sede principal — Bogotá, Medellín, Cali</p>
+            </div>
+            <span class="region-status status-live">Activo</span>
+          </div>
+          <div class="region-item reveal reveal-delay-1">
+            <span class="region-flag">🌎</span>
+            <div class="region-info">
+              <h4>Latinoamérica</h4>
+              <p>México, Chile, Perú, Argentina, Brasil</p>
+            </div>
+            <span class="region-status status-live">Activo</span>
+          </div>
+          <div class="region-item reveal reveal-delay-2">
+            <span class="region-flag">🇺🇸</span>
+            <div class="region-info">
+              <h4>Estados Unidos</h4>
+              <p>Miami, Nueva York — mercado hispano + anglosajón</p>
+            </div>
+            <span class="region-status status-soon">Q1 2026</span>
+          </div>
+          <div class="region-item reveal reveal-delay-3">
+            <span class="region-flag">🇪🇸</span>
+            <div class="region-info">
+              <h4>Europa</h4>
+              <p>España, Portugal — gateway al mercado europeo</p>
+            </div>
+            <span class="region-status status-soon">Q2 2026</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="reveal reveal-delay-2">
+        <div style="background: var(--card); border: 1px solid var(--border); border-radius: 20px; padding: 2.5rem;">
+          <h3 style="font-family: var(--font-head); font-size: 1.3rem; color: #fff; margin-bottom: 0.5rem; font-weight: 700;">¿Por qué NexusAI escala global?</h3>
+          <p style="color: var(--muted); font-size: 0.9rem; margin-bottom: 2rem; line-height: 1.6;">Nuestra arquitectura multi-tenant con IA multilingual permite lanzar en nuevos mercados en semanas, no en años.</p>
+          <div style="display: flex; flex-direction: column; gap: 1.2rem;">
+            <div style="display: flex; gap: 1rem; align-items: flex-start;">
+              <div style="width: 8px; height: 8px; border-radius: 50%; background: var(--accent); margin-top: 6px; flex-shrink: 0;"></div>
+              <div>
+                <div style="font-weight: 600; color: #fff; font-size: 0.9rem; margin-bottom: 0.2rem;">IA multilingual nativa</div>
+                <div style="color: var(--muted); font-size: 0.82rem;">Español, inglés, portugués — el agente se adapta al idioma del mercado.</div>
+              </div>
+            </div>
+            <div style="display: flex; gap: 1rem; align-items: flex-start;">
+              <div style="width: 8px; height: 8px; border-radius: 50%; background: var(--accent2); margin-top: 6px; flex-shrink: 0;"></div>
+              <div>
+                <div style="font-weight: 600; color: #fff; font-size: 0.9rem; margin-bottom: 0.2rem;">Compliance local automático</div>
+                <div style="color: var(--muted); font-size: 0.82rem;">GDPR para Europa, CCPA para USA, Habeas Data para Colombia.</div>
+              </div>
+            </div>
+            <div style="display: flex; gap: 1rem; align-items: flex-start;">
+              <div style="width: 8px; height: 8px; border-radius: 50%; background: var(--accent3); margin-top: 6px; flex-shrink: 0;"></div>
+              <div>
+                <div style="font-weight: 600; color: #fff; font-size: 0.9rem; margin-bottom: 0.2rem;">Infraestructura serverless</div>
+                <div style="color: var(--muted); font-size: 0.82rem;">AWS multi-región. Latencia &lt;100ms en cualquier continente.</div>
+              </div>
+            </div>
+            <div style="display: flex; gap: 1rem; align-items: flex-start;">
+              <div style="width: 8px; height: 8px; border-radius: 50%; background: #a78bfa; margin-top: 6px; flex-shrink: 0;"></div>
+              <div>
+                <div style="font-weight: 600; color: #fff; font-size: 0.9rem; margin-bottom: 0.2rem;">Modelo de partners locales</div>
+                <div style="color: var(--muted); font-size: 0.82rem;">Programa de resellers para agencias y distribuidores por país.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section id="cta">
+  <div class="container">
+    <div class="cta-box reveal">
+      <div class="section-label" style="justify-content:center; display:flex;">Comienza hoy</div>
+      <h2>¿Listo para automatizar<br>tu negocio con IA?</h2>
+      <p>Únete a cientos de empresas que ya automatizan sus procesos con NexusAI. Empieza gratis — sin tarjeta de crédito, sin compromisos.</p>
+      <div class="cta-actions">
+        <a href="#" class="btn btn-primary btn-lg">Comenzar gratis 14 días →</a>
+        <a href="#" class="btn btn-ghost btn-lg">Agendar demo personalizada</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="container">
+    <div class="footer-inner">
+      <a href="#" class="logo">Nexus<span>AI</span></a>
+      <ul class="footer-links">
+        <li><a href="#">Términos</a></li>
+        <li><a href="#">Privacidad</a></li>
+        <li><a href="#">Contacto</a></li>
+        <li><a href="#">Blog</a></li>
+        <li><a href="#">Partners</a></li>
+      </ul>
+      <div class="footer-copy">© 2025 NexusAI Technologies SAS. Todos los derechos reservados.</div>
+    </div>
+  </div>
+</footer>
+
+<script>
+// ── THREE.JS BACKGROUND ──
+const canvas = document.getElementById('canvas3d');
+const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.setSize(window.innerWidth, window.innerHeight);
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+camera.position.z = 30;
+
+// Particle field
+const particleCount = 2000;
+const geometry = new THREE.BufferGeometry();
+const positions = new Float32Array(particleCount * 3);
+const colors = new Float32Array(particleCount * 3);
+
+for (let i = 0; i < particleCount; i++) {
+  positions[i * 3] = (Math.random() - 0.5) * 100;
+  positions[i * 3 + 1] = (Math.random() - 0.5) * 100;
+  positions[i * 3 + 2] = (Math.random() - 0.5) * 100;
+
+  const t = Math.random();
+  if (t < 0.5) {
+    colors[i * 3] = 0; colors[i * 3 + 1] = 0.96; colors[i * 3 + 2] = 0.77; // accent
+  } else if (t < 0.8) {
+    colors[i * 3] = 0.48; colors[i * 3 + 1] = 0.23; colors[i * 3 + 2] = 0.93; // purple
+  } else {
+    colors[i * 3] = 1; colors[i * 3 + 1] = 1; colors[i * 3 + 2] = 1;
+  }
+}
+
+geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+
+const material = new THREE.PointsMaterial({
+  size: 0.15,
+  vertexColors: true,
+  transparent: true,
+  opacity: 0.7,
+  sizeAttenuation: true
+});
+
+const particles = new THREE.Points(geometry, material);
+scene.add(particles);
+
+// Wireframe torus
+const torusGeo = new THREE.TorusGeometry(15, 0.3, 8, 100);
+const torusMat = new THREE.MeshBasicMaterial({ color: 0x00f5c4, wireframe: true, opacity: 0.08, transparent: true });
+const torus = new THREE.Mesh(torusGeo, torusMat);
+scene.add(torus);
+
+const torus2 = new THREE.Mesh(
+  new THREE.TorusGeometry(22, 0.2, 6, 80),
+  new THREE.MeshBasicMaterial({ color: 0x7c3aed, wireframe: true, opacity: 0.05, transparent: true })
+);
+torus2.rotation.x = Math.PI / 3;
+scene.add(torus2);
+
+let mouseX = 0, mouseY = 0;
+document.addEventListener('mousemove', e => {
+  mouseX = (e.clientX / window.innerWidth - 0.5) * 2;
+  mouseY = -(e.clientY / window.innerHeight - 0.5) * 2;
+});
+
+let scrollY = 0;
+window.addEventListener('scroll', () => { scrollY = window.scrollY; });
+
+function animate() {
+  requestAnimationFrame(animate);
+  const t = Date.now() * 0.0002;
+
+  particles.rotation.y = t * 0.3 + mouseX * 0.1;
+  particles.rotation.x = t * 0.1 + mouseY * 0.05;
+
+  torus.rotation.x = t * 0.5;
+  torus.rotation.y = t * 0.3;
+  torus2.rotation.z = t * 0.2;
+  torus2.rotation.x = Math.PI / 3 + t * 0.15;
+
+  camera.position.y = -scrollY * 0.01;
+  camera.position.x = mouseX * 0.5;
+
+  renderer.render(scene, camera);
+}
+animate();
+
+window.addEventListener('resize', () => {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+});
+
+// ── SCROLL REVEAL ──
+const reveals = document.querySelectorAll('.reveal');
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) e.target.classList.add('visible');
+  });
+}, { threshold: 0.1 });
+reveals.forEach(el => observer.observe(el));
+
+// ── NAV SCROLL ──
+window.addEventListener('scroll', () => {
+  const nav = document.getElementById('mainNav');
+  if (window.scrollY > 50) {
+    nav.style.background = 'rgba(5,5,8,0.95)';
+  } else {
+    nav.style.background = 'rgba(5,5,8,0.8)';
+  }
+});
+
+// ── BILLING TOGGLE ──
+let isAnnual = false;
+function toggleBilling(el) {
+  isAnnual = !isAnnual;
+  const thumb = document.getElementById('billingThumb');
+  const label = document.getElementById('annualLabel');
+  const price = document.getElementById('proPrice');
+  if (isAnnual) {
+    thumb.style.transform = 'translateX(22px)';
+    label.classList.add('active');
+    price.textContent = '71';
+  } else {
+    thumb.style.transform = 'translateX(0)';
+    label.classList.remove('active');
+    price.textContent = '89';
+  }
+}
+
+// ── STEP TOGGLE ──
+function setActiveStep(el, idx) {
+  document.querySelectorAll('.step-item').forEach(s => s.classList.remove('active'));
+  el.classList.add('active');
+}
+
+// ── LANG SWITCHER ──
+const content = {
+  es: {
+    badge: '✦ Plataforma #1 de IA empresarial en LATAM',
+    h1line1: 'Automatiza tu negocio con',
+    h1accent: 'Agentes de IA',
+    h1line3: 'que trabajan por ti',
+    sub: 'NexusAI transforma procesos manuales en flujos inteligentes. Construimos plataformas SaaS verticalizadas con IA integrada para cada industria.',
+    cta1: 'Empieza gratis →',
+  },
+  en: {
+    badge: '✦ #1 AI Business Platform in LATAM',
+    h1line1: 'Automate your business with',
+    h1accent: 'AI Agents',
+    h1line3: 'that work for you',
+    sub: 'NexusAI transforms manual processes into intelligent workflows. We build verticalized SaaS platforms with integrated AI for every industry.',
+    cta1: 'Start free →',
+  }
+};
+
+function setLang(lang) {
+  document.querySelectorAll('.lang-btn').forEach(b => b.classList.toggle('active', b.textContent === lang.toUpperCase()));
+  const c = content[lang];
+  const badge = document.querySelector('.hero-badge');
+  if (badge) badge.textContent = c.badge;
+}
+</script>
+</body>
+</html>
